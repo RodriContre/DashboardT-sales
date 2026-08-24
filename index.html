@@ -204,7 +204,7 @@ function compute(){
   const mo=D.months.find(m=>m.label===state.month)||D.months[D.months.length-1];
   const mk=`${mo.year}-${String(mo.num).padStart(2,'0')}`, mStart=mk+'-01';
   const isCur=(mo.year==+TODAY.slice(0,4)&&mo.num==+TODAY.slice(5,7));
-  const mCut=isCur?TODAY:mo.ref;               // Mes Seleccionado (Fecha)
+  const mCut=(state.dia&&state.dia.slice(0,7)===mk)?state.dia:(isCur?TODAY:mo.ref);   // corte = día elegido (si aplica al mes) o fin de mes/hoy
   const dia=state.dia||TODAY, sem=state.sem||TODAY, semIni=mondayOf(sem);
   const level=state.ase?'ejecutivo':(state.sup!=='TODOS'?'supervisor':'canal');
   const meta=D.metas[level];
@@ -514,8 +514,9 @@ function fillSelects(){
   s.innerHTML=['TODOS',...D.supervisors].map(x=>`<option value="${x}" ${x===state.sup?'selected':''}>${x==='TODOS'?'Todos los canales':x}</option>`).join('');
   fillAsesores();
   dia.value=state.dia; sem.value=state.sem;
-  dia.max=D.meta.today; sem.max=D.meta.today;
-  m.onchange=()=>{state.month=m.value;renderAll();};
+  const _mEnd=(()=>{const mo=D.months.find(m=>m.label===state.month)||D.months[D.months.length-1];const last=new Date(mo.year,mo.num,0);return `${mo.year}-${String(mo.num).padStart(2,'0')}-${String(last.getDate()).padStart(2,'0')}`;})();
+  dia.max=_mEnd; sem.max=_mEnd;
+  m.onchange=()=>{state.month=m.value;const mo=D.months.find(x=>x.label===state.month)||D.months[D.months.length-1];const last=new Date(mo.year,mo.num,0);const me=`${mo.year}-${String(mo.num).padStart(2,'0')}-${String(last.getDate()).padStart(2,'0')}`;dia.max=me;sem.max=me;renderAll();};
   s.onchange=()=>{state.sup=s.value;state.ase='';fillAsesores();renderAll();};
   document.getElementById('fAsesor').onchange=e=>{state.ase=e.target.value;renderAll();};
   dia.onchange=e=>{state.dia=e.target.value;renderAll();};
