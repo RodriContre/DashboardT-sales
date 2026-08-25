@@ -33,6 +33,18 @@ nuevos hay que regenerarla desde un `.pbix` y volver a subir.
 La página quedará actualizada en:
 https://rodricontre.github.io/DashboardT-sales/
 
+## Opción fácil: doble clic (`actualizar.bat`, Windows)
+
+En vez de escribir comandos, puedes usar **`tools/actualizar.bat`**:
+
+1. **Una sola vez:** instala Python (marcando "Add Python to PATH"), corre
+   `pip install pbixray pandas`, y edita dentro del `.bat` la línea `set "PBIX=..."`
+   con la ruta de tu archivo `.pbix`.
+2. Cada vez que quieras actualizar: refresca y guarda en Power BI, y haz
+   **doble clic** en `actualizar.bat`. Genera, sube a GitHub y publica solo.
+
+Así **no tienes que subir el `.pbix` a nadie**: todo corre en tu PC.
+
 ## Qué hace el script
 
 Lee del `.pbix` (con `pbixray`) las tablas:
