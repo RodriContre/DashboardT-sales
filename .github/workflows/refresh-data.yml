@@ -1,0 +1,49 @@
+name: Refrescar datos desde Power BI
+
+on:
+  schedule:
+    - cron: "0 12 * * *"      # todos los dias ~08:00 Chile (UTC-4). Ajustable.
+  workflow_dispatch:            # permite ejecutarlo a mano desde la pestana Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install requests pandas
+
+      - name: Leer Power BI y regenerar index.html
+        env:
+          PBI_TENANT_ID:     ${{ secrets.PBI_TENANT_ID }}
+          PBI_CLIENT_ID:     ${{ secrets.PBI_CLIENT_ID }}
+          PBI_CLIENT_SECRET: ${{ secrets.PBI_CLIENT_SECRET }}
+          PBI_WORKSPACE_ID:  ${{ secrets.PBI_WORKSPACE_ID }}
+          PBI_DATASET_ID:    ${{ secrets.PBI_DATASET_ID }}
+        run: python tools/fetch_from_powerbi.py --index index.html
+
+      - name: Commit y push si hay cambios
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- index.html; then
+            echo "Sin cambios en los datos."
+          else
+            git add index.html
+            git commit -m "Refrescar datos del dashboard (automatico)"
+            git push
+          fi

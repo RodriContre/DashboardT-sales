@@ -49,13 +49,18 @@ def _num(col):
 
 
 def build(pbix_path):
+    """Lee las tablas desde un .pbix (pbixray) y arma el dict de datos."""
     m = PBIXRay(pbix_path)
-    c1 = m.get_table("Consulta1")
-    c2 = m.get_table("Consulta2")
-    c3 = m.get_table("Consulta3")
-    dim = m.get_table("Dim Ejecutivos")
-    fmes = m.get_table("Fecha Mes")
+    return build_from_frames(
+        c1=m.get_table("Consulta1"), c2=m.get_table("Consulta2"),
+        c3=m.get_table("Consulta3"), dim=m.get_table("Dim Ejecutivos"),
+        fmes=m.get_table("Fecha Mes"),
+        source=f".pbix ({os.path.basename(pbix_path)}) -> SharePoint")
 
+
+def build_from_frames(c1, c2, c3, dim, fmes, source):
+    """Arma el dict window.DASHBOARD_DATA a partir de DataFrames con las mismas
+    columnas del modelo Power BI (sirve para el .pbix y para la API del servicio)."""
     # ---- Consulta1 (ingresos / GIT) ----
     C1 = pd.DataFrame({
         "fi":   _date(c1["FECHA INGRESO"]),
@@ -117,7 +122,7 @@ def build(pbix_path):
     meta = {
         "generated": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "today": today,
-        "source": f".pbix ({os.path.basename(pbix_path)}) -> SharePoint",
+        "source": source,
         "dataMax": {"consulta1": maxd(c1_rows, "fi"),
                     "consulta2": maxd(c2_rows, "fc"),
                     "consulta3": maxd(c3_rows, "d")},
