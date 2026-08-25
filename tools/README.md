@@ -7,10 +7,11 @@ nuevos hay que regenerarla desde un `.pbix` y volver a subir.
 ## Pasos (1 vez por actualización)
 
 1. En Power BI Desktop, refresca los datos y **guarda** el `.pbix`.
-2. Instala las dependencias (solo la primera vez):
+2. Instala las dependencias (solo la primera vez). Usa **Python 3.13**
+   (3.14 aún no es compatible con `xpress9`, la librería que lee el `.pbix`):
 
    ```bash
-   pip install pbixray pandas
+   py -3.13 -m pip install pbixray pandas
    ```
 
 3. Genera e inyecta los datos en la página:
